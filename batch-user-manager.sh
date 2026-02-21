@@ -41,6 +41,15 @@ create_user() {
     fi
 }
 
+if [[ "$ACTION" == "delete" ]]; then
+    echo "WARNING: You are about to delete all users listed in $USER_FILE and their home directories"
+    read -p "Are you sure? (y/n): " confirmation
+    if [[ ! "$confirmation" =~ ^[Yy]$ ]]; then
+        echo "Deletion aborted"
+        exit 0
+    fi
+fi
+
 while IFS= read -r username || [[ -n "$username" ]]; do
     if [[ -z "$username" ]]; then
         continue
