@@ -5,6 +5,12 @@ if [[ $EUID -ne 0 ]]; then
     exit 1
 fi
 
+log_message() {
+    local message="$1"
+    echo "$message"
+    logger -t BATCH_USER_MANAGEMENT "$message"
+}
+
 usage() {
     echo "Usage: $0 <create|delete> <filename>"
     echo "  create:  creates users based on the file"
@@ -22,22 +28,22 @@ USER_FILE=$2
 delete_user() {
     local user=$1
     if id "$user" &>/dev/null; then
-        userdel -r "$user"
-        echo "Removed user and home directory for $user"
+        userdel -r "$user" &>/dev/null
+        log_message "Removed user and home directory for $user"
     else
-        echo "User '$user' doesn't exist."
+        log_message "User '$user' doesn't exist."
     fi
 }
 
 create_user() {
     local user=$1
     if id "$user" &>/dev/null; then
-        echo "User '$user' already exists"
+        log_message "User '$user' already exists"
     else
         useradd -m "$user"
         echo "$user:${user}123" | chpasswd
-        passwd -e "$user"
-        echo "Created user: $user"
+        passwd -e "$user" &>/dev/null
+        log_message "Created user: $user"
     fi
 }
 
